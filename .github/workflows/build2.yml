@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - '.github/workflows/build2.yml'
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,3 +24,9 @@ jobs:
         with:
           name: MINDO-apk
           path: MINDO/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish the APK as a release (direct download, no zip)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp MINDO/app/build/outputs/apk/debug/app-debug.apk MINDO.apk
+          gh release create "build-${{ github.run_number }}" MINDO.apk --title "MINDO build ${{ github.run_number }}" --notes "Direct APK download"
